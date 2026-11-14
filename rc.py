@@ -8,7 +8,6 @@ import time
 import traceback
 
 import pymysql
-from celery import Celery
 
 from Monitor import Monitor
 
@@ -16,9 +15,6 @@ logging.basicConfig(format='%(asctime)s [%(filename)20s:%(lineno)4s] %(levelname
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'action'))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'private', 'action'))
-
-celery = Celery('wmrcm')
-celery.config_from_object('rc_config')
 
 M = Monitor()
 M.load_abusefilter_mode()
@@ -61,7 +57,6 @@ for module_name in module_list:
 from rc_config import LAG_LIMIT
 
 
-@celery.task(name='wmrcm.process', queue='wmrcm')
 def process(change):
     logging.info(change)
 

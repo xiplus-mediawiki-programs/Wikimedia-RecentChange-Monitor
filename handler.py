@@ -10,7 +10,6 @@ import web  # pylint: disable=W0611
 from Monitor import Monitor
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'web'))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), 'private', 'web'))
 
 os.environ['TZ'] = 'UTC'
 

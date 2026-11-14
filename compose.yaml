@@ -1,7 +1,7 @@
 name: wikipedia-rc
 
-# MySQL (localhost:3306) and RabbitMQ (guest@localhost) run on the host and only
-# accept local connections, so every service uses the host network. The host
+# MySQL (localhost:3306) runs on the host and only accepts
+# local connections, so every service uses the host network. The host
 # network also keeps the ores_sender -> ores_handler UDP channel (localhost:2147)
 # working across containers.
 x-common: &common
@@ -23,11 +23,7 @@ x-common: &common
     - ./action/print_config.py:/app/action/print_config.py:ro
     - ./action/record_config.py:/app/action/record_config.py:ro
     - ./action/special_config.py:/app/action/special_config.py:ro
-    - ./action/sync_black_white_list_config.py:/app/action/sync_black_white_list_config.py:ro
     - ./private/action/block_bad_name_config.py:/app/private/action/block_bad_name_config.py:ro
-    - ./private/action/catvan_config.py:/app/private/action/catvan_config.py:ro
-    - ./private/action/hkpolice_config.py:/app/private/action/hkpolice_config.py:ro
-    - ./private/action/rabbit_config.py:/app/private/action/rabbit_config.py:ro
     # Login cookie written by rc_abuselog.py (rewritten in place, so a file mount is fine).
     # It lands in action/ because action/abuselog_autoblacklist.py chdirs there on import.
     - ./action/cookie.txt:/app/action/cookie.txt
@@ -45,11 +41,6 @@ x-common: &common
       max-file: "5"
 
 services:
-  worker:
-    <<: *common
-    command: ["celery", "-A", "rc.celery", "worker", "--loglevel=info", "-Q", "wmrcm", "-n", "wmrcm"]
-    stop_grace_period: 60s
-
   stream:
     <<: *common
     command: ["python", "rc_stream.py", "-v"]

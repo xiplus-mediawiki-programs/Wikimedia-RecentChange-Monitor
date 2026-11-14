@@ -4,7 +4,6 @@ import datetime
 import json
 import logging
 import os
-import socket
 import sys
 import time
 import traceback
@@ -15,7 +14,6 @@ import requests
 
 from rc import process
 from Monitor import HTTP_TIMEOUT, Monitor, MonitorLogHandler
-from rc_config import SOCKET_HOST, SOCKET_PORT
 
 parser = argparse.ArgumentParser()
 parser.add_argument('wiki', nargs='?', default='zhwiki')
@@ -62,10 +60,6 @@ def tz2int(timetz):
 
 
 timestamp = int2tz(int(time.time()))
-
-sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.connect((SOCKET_HOST, SOCKET_PORT))
-logging.info('My address is {}'.format(sock.getsockname()))
 
 while True:
     try:

@@ -32,14 +32,13 @@
 
 ## 執行
 ### Docker
-MySQL 與 RabbitMQ 跑在 host 上，所有服務使用 host network。設定檔（`config.ini`、各 `*_config.py`）於執行時掛載，不會打包進 image，詳見 `compose.yaml`。排程工作在 `deploy/crontab`。
+MySQL 跑在 host 上，所有服務使用 host network。設定檔（`config.ini`、各 `*_config.py`）於執行時掛載，不會打包進 image，詳見 `compose.yaml`。排程工作在 `deploy/crontab`。
 ```
 docker compose up -d --build
 ```
 
 ### 手動
 ```
-celery -A rc.celery worker --loglevel=info -Q wmrcm -n wmrcm
 py rc_stream.py -v
 py rc_abuselog.py -v
 py rc_abusefilter.py

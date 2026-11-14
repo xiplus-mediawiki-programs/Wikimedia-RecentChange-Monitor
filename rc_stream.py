@@ -4,7 +4,6 @@ import json
 import logging
 import multiprocessing
 import os
-import socket
 import time
 import traceback
 from datetime import datetime, timezone
@@ -14,7 +13,6 @@ from sseclient import SSEClient as EventSource
 import rc
 from Monitor import Monitor, MonitorLogHandler
 from rc import process
-from rc_config import SOCKET_HOST, SOCKET_PORT
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--sleep', type=int, default=60)
@@ -35,10 +33,6 @@ logging.getLogger().addHandler(MonitorLogHandler(M, 'allwiki'))
 os.environ['TZ'] = 'UTC'
 
 URL = 'https://stream.wikimedia.org/v2/stream/recentchange'
-
-sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-sock.connect((SOCKET_HOST, SOCKET_PORT))
-logging.info('My address is {}'.format(sock.getsockname()))
 
 headers = {
     'User-Agent': M.wp_user_agent,
