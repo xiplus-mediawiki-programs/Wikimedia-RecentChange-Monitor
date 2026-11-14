@@ -23,7 +23,6 @@ x-common: &common
     - ./action/print_config.py:/app/action/print_config.py:ro
     - ./action/record_config.py:/app/action/record_config.py:ro
     - ./action/special_config.py:/app/action/special_config.py:ro
-    - ./private/action/block_bad_name_config.py:/app/private/action/block_bad_name_config.py:ro
     # Login cookie written by rc_abuselog.py (rewritten in place, so a file mount is fine).
     # It lands in action/ because action/abuselog_autoblacklist.py chdirs there on import.
     - ./action/cookie.txt:/app/action/cookie.txt
