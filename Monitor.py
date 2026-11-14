@@ -56,7 +56,7 @@ class Monitor():
         self.dbcharset = config.get('database', 'charset')
         self.dbretry = 5
         self.dbconnected = False
-        self.db_connect()
+        self.db_connect_wait()
         self.siteurl = config.get('site', 'url')
         self.defaultwiki = config.get('monitor', 'defaultwiki')
         self.wiki = config.get('monitor', 'defaultwiki')
@@ -97,6 +97,18 @@ class Monitor():
                 raise e
         else:
             self.dbconnected = True
+
+    def db_connect_wait(self, timeout=300, interval=5):
+        # Wait for the database at startup (e.g. MariaDB still starting after reboot)
+        deadline = time.time() + timeout
+        while True:
+            try:
+                self.db_connect(noRaise=False)
+                return
+            except pymysql.err.OperationalError:
+                if time.time() >= deadline:
+                    raise
+                time.sleep(interval)
 
     def db_execute(self, query, args=tuple()):
         if not self.dbconnected:
