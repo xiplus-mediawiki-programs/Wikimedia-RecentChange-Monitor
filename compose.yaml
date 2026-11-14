@@ -1,0 +1,80 @@
+name: wikipedia-rc
+
+# MySQL (localhost:3306) and RabbitMQ (guest@localhost) run on the host and only
+# accept local connections, so every service uses the host network. The host
+# network also keeps the ores_sender -> ores_handler UDP channel (localhost:2147)
+# working across containers.
+x-common: &common
+  build: .
+  image: wikipedia-rc:latest
+  network_mode: host
+  restart: unless-stopped
+  volumes:
+    # Secrets and local settings
+    - ./config.ini:/app/config.ini:ro
+    - ./rc_config.py:/app/rc_config.py:ro
+    - ./clear_config.py:/app/clear_config.py:ro
+    - ./action/abuselog_message_config.py:/app/action/abuselog_message_config.py:ro
+    - ./action/adminbacklog_config.py:/app/action/adminbacklog_config.py:ro
+    - ./action/autoblacklist_config.py:/app/action/autoblacklist_config.py:ro
+    - ./action/autoblacklist_message_config.py:/app/action/autoblacklist_message_config.py:ro
+    - ./action/message_config.py:/app/action/message_config.py:ro
+    - ./action/ores_config.py:/app/action/ores_config.py:ro
+    - ./action/print_config.py:/app/action/print_config.py:ro
+    - ./action/record_config.py:/app/action/record_config.py:ro
+    - ./action/special_config.py:/app/action/special_config.py:ro
+    - ./action/sync_black_white_list_config.py:/app/action/sync_black_white_list_config.py:ro
+    - ./private/action/block_bad_name_config.py:/app/private/action/block_bad_name_config.py:ro
+    - ./private/action/catvan_config.py:/app/private/action/catvan_config.py:ro
+    - ./private/action/hkpolice_config.py:/app/private/action/hkpolice_config.py:ro
+    - ./private/action/rabbit_config.py:/app/private/action/rabbit_config.py:ro
+    # Login cookie written by rc_abuselog.py (rewritten in place, so a file mount is fine).
+    # It lands in action/ because action/abuselog_autoblacklist.py chdirs there on import.
+    - ./action/cookie.txt:/app/action/cookie.txt
+    # action/adminbacklog.py runs these with php via the absolute paths in
+    # action/adminbacklog_config.py, so mount them at the same paths
+    - /home/xiplus/public_html/wikipedia_adminbacklog:/home/xiplus/public_html/wikipedia_adminbacklog:ro
+    - /home/xiplus/public_html/wikipedia_adminbacklog/tmp:/home/xiplus/public_html/wikipedia_adminbacklog/tmp
+    - /home/xiplus/public_html/mediawikiurlencode:/home/xiplus/public_html/mediawikiurlencode:ro
+    # The adminbacklog sender connects to MySQL with PDO host=localhost, i.e. the unix socket
+    - /run/mysqld:/run/mysqld
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+
+services:
+  worker:
+    <<: *common
+    command: ["celery", "-A", "rc.celery", "worker", "--loglevel=info", "-Q", "wmrcm", "-n", "wmrcm"]
+    stop_grace_period: 60s
+
+  stream:
+    <<: *common
+    command: ["python", "rc_stream.py", "-v"]
+    stop_grace_period: 60s
+
+  abuselog:
+    <<: *common
+    command: ["python", "rc_abuselog.py", "-v"]
+    stop_grace_period: 60s
+
+  abusefilter:
+    <<: *common
+    command: ["python", "rc_abusefilter.py"]
+    stop_grace_period: 60s
+
+  newusers:
+    <<: *common
+    command: ["python", "rc_newusers_autocreate.py"]
+    stop_grace_period: 60s
+
+  ores:
+    <<: *common
+    command: ["python", "action/ores_handler.py"]
+    stop_grace_period: 60s
+
+  cron:
+    <<: *common
+    command: ["supercronic", "/app/deploy/crontab"]

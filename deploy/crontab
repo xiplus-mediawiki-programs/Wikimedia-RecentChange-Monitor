@@ -1,0 +1,6 @@
+# Scheduled jobs, run by supercronic in the "cron" service (TZ=Asia/Taipei)
+17 3 * * * cd action && python abusefilter_list_producer.py metawiki && python abusefilter_list_producer.py zhwiki && python abusefilter_list_producer.py zhwikibooks && python abusefilter_list_producer.py zhwikinews && python abusefilter_list_producer.py zhwikiquote && python abusefilter_list_producer.py zhwikisource && python abusefilter_list_producer.py zhwikivoyage && python abusefilter_list_producer.py zhwiktionary && python abusefilter_list_producer.py zhwikiversity
+*/10 * * * * python action/heartbeat.py
+20 2 * * * python action/daily_drop_point.py
+21 2 * * * python action/delete_zero_point.py
+22 2 * * * python clear.py

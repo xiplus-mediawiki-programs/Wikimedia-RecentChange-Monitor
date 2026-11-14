@@ -1,0 +1,23 @@
+.git
+.github
+.vscode
+**/.git
+**/__pycache__
+**/*.pyc
+*.md
+structure.png
+database.sql
+deploy/apache-vhost.conf
+log
+# Secrets, local settings and runtime state are mounted at runtime (compose.yaml), never baked into the image
+config.ini
+**/*_config.py
+cookie.txt
+handler.wsgi
+action/cookie.txt
+action/apicache-py3
+action/pywikibot.lwp
+action/throttle.ctrl
+action/user-config.py
+action/user-password.py
+action/temp.*
