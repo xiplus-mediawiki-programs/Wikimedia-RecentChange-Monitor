@@ -86,9 +86,9 @@ def main(M, change):
                 logging.debug('run rfrtranswiki')
 
             elif change['title'] == 'Wikipedia:權限申請/申請模板編輯權':
-                subprocess.Popen(['php', adminbacklog, '-r', 'rftpe'],
+                subprocess.Popen(['php', adminbacklog, '-r', 'rfrtpe'],
                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                logging.debug('run rftpe')
+                logging.debug('run rfrtpe')
 
             elif change['title'] == 'Wikipedia talk:AutoWikiBrowser/CheckPage':
                 subprocess.Popen(['php', adminbacklog, '-r', 'rfrawb'],
