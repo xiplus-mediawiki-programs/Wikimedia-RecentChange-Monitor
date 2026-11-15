@@ -29,7 +29,6 @@ x-common: &common
     # action/adminbacklog.py runs these with php via the absolute paths in
     # action/adminbacklog_config.py, so mount them at the same paths
     - /home/xiplus/public_html/wikipedia_adminbacklog:/home/xiplus/public_html/wikipedia_adminbacklog:ro
-    - /home/xiplus/public_html/wikipedia_adminbacklog/tmp:/home/xiplus/public_html/wikipedia_adminbacklog/tmp
     - /home/xiplus/public_html/mediawikiurlencode:/home/xiplus/public_html/mediawikiurlencode:ro
     # The adminbacklog sender connects to MySQL with PDO host=localhost, i.e. the unix socket
     - /run/mysqld:/run/mysqld
