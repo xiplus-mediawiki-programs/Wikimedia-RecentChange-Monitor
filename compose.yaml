@@ -9,6 +9,11 @@ x-common: &common
   image: wikipedia-rc:latest
   network_mode: host
   restart: unless-stopped
+  # Run tini as PID 1 so it reaps orphaned processes. rc_stream.py runs each
+  # stream session in a multiprocessing child that spawns php via Popen
+  # (action/adminbacklog.py); when that child is terminated, the php processes
+  # are reparented to PID 1, and the Python main loop never waits on them.
+  init: true
   volumes:
     # Secrets and local settings
     - ./config.ini:/app/config.ini:ro
