@@ -67,7 +67,10 @@ def main(lastOffset):
                 lastOffset.value = int(change['timestamp'])
 
 
-lastOffset = multiprocessing.Value('i', 0)
+# Do not use a lock: if the child is terminated while holding it, the lock is never
+# released and the main loop deadlocks. Only the child writes this aligned int, so
+# plain reads and writes are safe.
+lastOffset = multiprocessing.Value('i', 0, lock=False)
 while True:
     try:
         print('Last-Event-ID', lastOffset.value)
